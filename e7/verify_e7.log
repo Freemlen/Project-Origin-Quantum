@@ -1,0 +1,15 @@
+subsets 1353100, dominant words 6837, fields retained 882
+cosets 36, line permutations 1451520
+m  dominant  retained  pairs_with_sum_m  hits_with_sum_m
+0  1  1  1  1294
+1  12  6  6  240
+2  40  10  31  24
+3  72  14  74  0
+4  180  40  179  0
+5  540  59  439  0
+6  824  139  998  0
+7  1824  195  2179  0
+8  3344  418  4624  0
+pairs 8531, tests 12382917120, hits 1558
+k at 1000: 0 1 2 3
+PASS: L1(2G-2I) = 1000. Deterministic traces at 1000: 57 59 61 63.

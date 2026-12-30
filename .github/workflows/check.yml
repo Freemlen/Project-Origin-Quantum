@@ -1,0 +1,31 @@
+name: Reproduce checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: One-bit Gaussian protocol and v4 arithmetic
+        run: |
+          python3 two-products/check.py
+          python3 visibility/check.py
+      - name: E7 boundary protocol
+        run: python3 e7/check_boundary.py | diff -u e7/check_boundary.log -
+        shell: bash
+      - name: Compile the exhaustive verifier
+        run: g++ -std=c++17 -O3 -march=native e7/verify_e7.cpp -o /tmp/verify_e7
+      - name: Lab thresholds and the full 63-by-63 matrix
+        run: node --test lab/test.mjs
+      - name: Exhaustive upper bound (manual run only)
+        if: github.event_name == 'workflow_dispatch'
+        run: /tmp/verify_e7 | diff -u e7/verify_e7.log -
+        shell: bash

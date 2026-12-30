@@ -1,0 +1,5 @@
+Heights 1..17: 7 6 6 6 6 5 5 4 4 3 3 2 2 1 1 1 1
+D = 63 T = 1000 forced negative [] ties [19]
+D = 57 T = 1000 forced negative [22, 57] ties [58]
+Ordered pair orbits (size, negative circuit): [(63, False), (1890, True), (2016, False)]
+PASS: 3969 entries of (125/126) G. White-noise simulation at p = 1/126.
