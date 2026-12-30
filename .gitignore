@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+/e7/verify_e7
+/e7/verify_e7_scalar
+*.exe
