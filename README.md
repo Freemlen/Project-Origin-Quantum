@@ -16,6 +16,12 @@ In the last two papers Alice and Bob have input-independent shared randomness. A
 
 **The two noise questions differ.** At 12.5% noise the E₇ table can be simulated, yet v4 constructs another finite table for which one bit fails. The universal threshold is still unknown. The [lab model](lab/one-bit-model.mjs) builds the actual 63 × 63 Gram matrix and applies only the published bounds.
 
+## Run the interactive lab offline
+
+Download [one-bit-lab.html](lab/one-bit-lab.html) with the **Download raw file** button on GitHub and open it in a browser. This single file includes the interface, styles, and calculation code. It needs no web server or installation. Its embedded model is checked against [one-bit-model.mjs](lab/one-bit-model.mjs).
+
+Select **E₇ limit** for the exact threshold, or choose **12.5%** to contrast the E₇ result with the universal question. Pick a square to see the correlation and probability of equal signs. **Copy experiment link** creates a link to the public lab with the selected noise, row, column and scale. The simulation runs locally. Only opening a link requires a connection.
+
 ## Quick checks
 
 Use Python 3.9 or later and Node.js 20 or later. These scripts use the standard libraries and work offline. Run from the repository root.

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-bit lab · Project Origin</title>
+<meta name="description" content="Explore quantum correlations and white noise offline. This edition uses the published E7 threshold and the universal bounds in v4.">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#171816;--muted:#545550;--soft:#676962;--paper:#f9f9f6;--orange:#f44218;--line:#d6d7d1;--mono:ui-monospace,"Courier New",monospace;--gutter:6.25vw;--bound:1392px;--pad:clamp(3.1rem,6.1vw,6.8rem);color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.53 system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.02em}
+body,button,a{-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{color:inherit;background:transparent;cursor:pointer;font:inherit;letter-spacing:inherit;border:0;padding:0}
+::selection{background:#ffbda7;color:#151515}
+h1,h2,h3,h4,p,figure{margin:0}
+button:focus-visible,a:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid #e14a1c;outline-offset:4px}
+button,a{touch-action:manipulation}
+.wrap{width:min(calc(100% - var(--gutter)*2),var(--bound));margin-inline:auto}
+.eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--mono);text-transform:uppercase;line-height:1.45}
+.signal{width:8px;height:8px;border-radius:100%;background:var(--orange);flex:none}
+header{border-bottom:1px solid var(--line);padding-block:18px}
+header .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+header a{font-size:1.22rem;font-weight:700;letter-spacing:-.05em}
+header a:hover{text-decoration:underline}
+header span{font-size:.87rem;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#onebit{--red:#cf3a15;--teal:#007364;--gold:#805500;--tint:#dcded8;--accent:#f44218;--engine:#102127;--at:62.5%;--gate:3.9683%;--fail:63.0173%;--enough:80.7993%;max-width:1280px}
+#onebit [hidden]{display:none}
+#onebit a:focus-visible,#onebit input:focus-visible{outline:2px solid #d83a13;outline-offset:5px}
+#onebit .eyebrow{font-size:.875rem;letter-spacing:.045em}
+.ob-head{padding:clamp(34px,3.8vw,60px) 0 clamp(26px,2.4vw,40px)}
+.ob-slash{color:#999b93}
+.ob-title-row,.ob-links,.ob-topline,.ob-reading,.ob-ticks,.ob-presets,.ob-query,.ob-key,.ob-key span,.ob-mathead,.ob-legend,.ob-cell,.ob-fields,.ob-under,.ob-cites,.ob-endpoints{display:flex;align-items:center;justify-content:space-between}
+.ob-title-row{gap:16px;align-items:baseline;flex-wrap:wrap}
+.ob-title-row h1{font-size:clamp(3.2rem,5.75vw,6.1rem);letter-spacing:-.069em;line-height:1.04;margin:.16em 0 .2em -.04em;font-weight:500; -webkit-text-stroke:.014em}
+.ob-title-row h1 span{color:var(--accent)}
+.ob-head>p{font-size:clamp(1.05rem,1.43vw,1.32rem);max-width:46em;color:#484b46;line-height:1.48;text-wrap:pretty}
+.ob-links,.ob-cites,.ob-endpoints{justify-content:flex-start;gap:12px 24px;flex-wrap:wrap}
+.ob-links a,.ob-cites a,.ob-derivation a,#preprints .ob-title-row a,#link-result a{font-size:1rem;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#989994}
+#onebit a:hover{text-decoration-color:var(--accent);color:var(--red)}
+#experiment{display:grid;grid-template-columns:1.22fr 1fr;gap:clamp(32px,5.3vw,86px);align-items:start;outline:none}
+.ob-controls,.ob-figure,.ob-head,.ob-paper>*{min-width:0}
+.ob-controls{border-top:1px solid #bcbfb7;padding-top:clamp(19px,2vw,33px)}
+.ob-topline label,.ob-query h2,.ob-mathead h2,.ob-derivation h3{font-size:clamp(1.25rem,1.7vw,1.6rem);font-weight:500;letter-spacing:-.043em;line-height:1.18}
+.ob-topline button,#copy-setting,.ob-endpoints button{font-size:.94rem;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a7aaa1;min-height:36px}
+.ob-topline button:hover,#copy-setting:hover,.ob-endpoints button:hover{color:var(--red)}
+.ob-reading{margin:8px 0 2px;gap:8px;align-items:baseline;flex-wrap:wrap}
+#percentage{font-size:clamp(3.4rem,5.55vw,5rem);color:#e33c12;letter-spacing:-.067em;line-height:1.1;font-weight:500;-webkit-text-stroke:.012em}
+#percentage.precise{font-size:clamp(2.45rem,3.9vw,3.8rem);line-height:1.55}
+.ob-reading>span{font-size:1rem;color:#535551}
+#visibility{font:400 1rem var(--mono);letter-spacing:-.04em;color:var(--ink);margin-left:.22em}
+#noise{display:block;cursor:pointer;width:100%;margin:0;padding:0;appearance:none;-webkit-appearance:none;height:42px;background:transparent;accent-color:var(--accent)}
+#noise::-webkit-slider-runnable-track{border-radius:8px;height:5px;background:linear-gradient(to right,var(--accent) var(--at),var(--tint) var(--at))}
+#noise::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;background:var(--accent);width:24px;height:24px;border:3px solid var(--paper);margin-top:-9.5px;border-radius:50%;box-shadow:0 0 0 1px var(--accent)}
+#noise::-moz-range-track{height:5px;border-radius:8px;background:var(--tint)}
+#noise::-moz-range-progress{height:5px;background:var(--accent);border-radius:8px}
+#noise::-moz-range-thumb{background:var(--accent);width:19px;height:19px;border:3px solid var(--paper);border-radius:50%;box-shadow:0 0 0 1px var(--accent)}
+.ob-ticks{color:#595b57;font: .875rem var(--mono);letter-spacing:-.04em;margin-top:-3px}
+.ob-presets{justify-content:flex-start;flex-wrap:wrap;gap:7px;margin:21px 0 14px}
+.ob-presets button{border:1px solid #bdc1b9;border-radius:24px;min-height:40px;padding:7px clamp(11px,1vw,17px);font-size:.946rem}
+.ob-presets button:hover{border-color:var(--ink)}
+.ob-presets [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#range-help,.ob-results p{font-size:1rem;line-height:1.44;color:#565951;max-width:38em;text-wrap:pretty}
+.ob-results section{border-top:1px solid var(--line);margin-top:23px;padding-top:22px}
+.ob-query{gap:7px 15px;flex-wrap:wrap}
+.ob-query strong{font-size:1.04rem;letter-spacing:-.025em;font-weight:700}
+[data-state=yes] .ob-query strong{color:var(--teal)}
+[data-state=no] .ob-query strong{color:var(--red)}
+[data-state=open] .ob-query strong{color:var(--gold)}
+.ob-track{display:flex;height:12px;position:relative;margin:17px 0 15px}
+.ob-red{background:#e35330}
+.ob-stripe{background:repeating-linear-gradient(115deg,#f3d996 0 4px,#ac751a 4px 6px)}
+.ob-green{background:#158879}
+.ob-track .ob-red{width:var(--gate);border-radius:2px 0 0 2px}
+.ob-track.all .ob-red{width:var(--fail)}
+.ob-track.all .ob-stripe{width:calc(var(--enough) - var(--fail))}
+.ob-track .ob-green{flex:1;border-radius:0 2px 2px 0}
+.ob-track i{position:absolute;background:var(--ink);width:3px;top:-5px;bottom:-5px;left:var(--at);border-radius:3px;box-shadow:0 0 0 2px var(--paper);transform:translateX(-50%)}
+.ob-key{justify-content:flex-start;gap:8px 20px;flex-wrap:wrap;margin-top:24px}
+.ob-key span{font-size:.9rem;gap:7px}
+.ob-key i{width:16px;height:10px;border-radius:2px}
+.ob-figure{background:radial-gradient(ellipse at 70% 22%,#21383d,#111f24 75%);padding:clamp(22px,2.2vw,32px);border-radius:13px;color:#fafaf7;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+.ob-mathead{margin-bottom:20px;gap:10px}
+.ob-mathead span{font:1rem var(--mono);color:#c3d5d9}
+.ob-interact{width:min(100%,44vh,440px);min-width:min(100%,322px);margin-inline:auto;line-height:0}
+#e7-grid{display:block;cursor:crosshair;aspect-ratio:1;width:100%;height:auto;outline-offset:4px;touch-action:pan-y}
+#e7-grid:focus-visible{outline-color:#fff}
+.ob-legend{font: .875rem var(--mono);margin:14px auto 0;gap:10px;width:min(100%,345px);color:#d8e6e8}
+.ob-legend i{display:block;height:8px;flex:1;background:linear-gradient(90deg,#ff7435,#ffdb8d);border-radius:2px}
+.ob-legend i:first-of-type{background:linear-gradient(90deg,#73e4e6,#31464d)}
+.ob-legend i:last-of-type{background:linear-gradient(90deg,#31464d,#ff7039,#ffe4a6)}
+#matrix-hint{margin:12px 0 15px;font-size:.95rem;line-height:1.44;text-align:center;color:#c3d5d9}
+.ob-cell{gap:16px;border-top:1px solid #ffffff3d;padding-top:17px;flex-wrap:wrap}
+.ob-fields{gap:12px}
+.ob-fields label,#cell-reading span{font-size:.9rem;color:#c2d4d7}
+.ob-fields input{display:block;margin-top:4px;background:#ffffff0b;border:1px solid #89999b;border-radius:5px;padding:6px;color:white;font:1rem var(--mono);width:4rem;height:39px;color-scheme:dark}
+#cell-reading{min-width:11.65rem;display:grid;gap:4px;flex:1;max-width:14rem}
+#cell-reading span{display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+#cell-reading b{font:1rem var(--mono);color:#fff}
+.ob-under{gap:10px 24px;align-items:baseline;flex-wrap:wrap;margin:30px 0 var(--pad);padding:19px 0;border-block:1px solid var(--line);position:relative}
+.ob-under details{flex:1}
+.ob-under summary{list-style:none;font-size:1.1rem;min-height:37px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.ob-under summary::-webkit-details-marker{display:none}
+.ob-under summary:before{content:"+";font:1.4rem var(--mono);color:var(--red)}
+.ob-under details[open] summary:before{content:"−"}
+.ob-under details[open]{flex-basis:100%}
+.ob-derivation{display:grid;grid-template-columns:1fr 1fr;gap:44px;padding:24px 0 8px}
+.ob-derivation p,.ob-eqn{line-height:1.55;margin:.85em 0}
+.ob-eqn{font-family:var(--mono);font-size:.96rem;overflow-wrap:anywhere}
+.ob-endpoints{margin-bottom:12px;gap:18px}
+#link-result:empty{display:none}
+#link-result{font-size:.95rem;overflow-wrap:anywhere;max-width:100%}
+.ob-title-row h2{margin:.33em 0 .46em;font-size:clamp(2.4rem,4.1vw,4.25rem)}
+#preprints{padding-bottom:var(--pad)}
+.ob-disclose,.ob-paper p{color:#51534f;line-height:1.56;font-size:clamp(1rem,1.2vw,1.16rem);text-wrap:pretty}
+.ob-disclose{max-width:48em;margin-bottom:32px}
+.ob-paper{display:grid;grid-template-columns:27% 1fr;gap:5%;padding:clamp(24px,3vw,46px) 0;border-top:1px solid var(--line)}
+.ob-category{font-size:1.16rem;line-height:1.32;letter-spacing:-.03em}
+.ob-category span{display:block;font: .875rem var(--mono);color:var(--muted);margin-top:10px}
+.ob-paper h3{font-size:clamp(1.6rem,2.4vw,2.35rem);font-weight:500;letter-spacing:-.048em;line-height:1.16;max-width:27em;text-wrap:balance}
+.ob-paper p{max-width:45em;margin:15px 0 19px}
+.ob-cites a:first-of-type{font: .91rem var(--mono);overflow-wrap:anywhere}
+@media(min-width:1440px){.ob-results section{margin-top:30px;padding-top:27px}}
+@media(max-width:1110px){#experiment{gap:3.6vw;grid-template-columns:1.15fr 1fr}.ob-controls{padding-top:16px}.ob-figure{padding:22px}.ob-presets button{font-size:.912rem;padding-inline:11px}.ob-key{gap:8px 14px}.ob-title-row h1{font-size:clamp(3.1rem,6vw,4.5rem)}.ob-cell{gap:9px}.ob-fields{gap:9px}.ob-interact{min-width:min(100%,300px)}}
+@media(max-width:900px){#experiment{grid-template-columns:1fr;gap:32px}.ob-head{padding:32px 0 26px}.ob-title-row{gap:4px 15px}.ob-links{margin-bottom:12px}.ob-interact{width:min(100%,475px)}.ob-figure{padding:clamp(20px,5vw,36px)}.ob-paper{grid-template-columns:1fr;gap:15px}.ob-category span{display:inline;margin-left:12px}.ob-derivation{grid-template-columns:1fr;gap:30px}#preprints .ob-title-row{margin-bottom:16px}.ob-head .ob-title-row{display:block}.ob-title-row h1{font-size:clamp(2.75rem,8vw,4.5rem)}}
+@media(max-width:520px){.ob-head{padding:26px 0 23px}.ob-links{margin:6px 0 15px}.ob-title-row h1{font-size:clamp(2.18rem,9.7vw,3.25rem);margin-block:14px 12px}.ob-presets{gap:7px 5px;margin:17px 0 13px}.ob-presets button{font-size:.9rem;min-height:38px;padding:6px 11px}.ob-reading{margin-top:4px}#percentage{font-size:3.3rem}#percentage.precise{font-size:2.33rem}.ob-key{gap:9px 14px}.ob-key span{font-size:.875rem}.ob-key i{width:12px}.ob-topline label,.ob-query h2{font-size:1.24rem}.ob-query strong{font-size:.96rem}.ob-results section{margin-top:19px;padding-top:19px}.ob-reading>span,#visibility{font-size:.93rem}.ob-reading>span{margin-left:auto}.ob-under{display:block;margin-top:23px}.ob-under summary{font-size:1rem}#copy-setting{margin-left:26px}#link-result{display:block;margin-left:26px}.ob-category{font-size:1rem}.ob-figure{padding:19px 16px}.ob-mathead{margin-bottom:16px}.ob-cell{gap:16px}.ob-fields{flex:1;min-width:132px}.ob-fields label{flex:1}.ob-fields input{width:100%}#cell-reading{max-width:none}.ob-legend{margin-top:14px}#onebit .eyebrow{gap:7px;letter-spacing:.01em;font-size:.79rem;flex-wrap:wrap}.ob-paper h3{font-size:1.5rem}.ob-disclose{margin:10px 0 22px}.ob-cites{gap:15px}}
+@media(max-width:409px){.ob-reading{align-items:flex-start;flex-direction:column;gap:2px}.ob-reading>span{margin:0 auto 0 0}}
+@media(max-width:374px){.ob-query{gap:7px}.ob-query h2{font-size:1.1rem}.ob-query strong{font-size:.9rem}.ob-title-row h1{font-size:2rem}.ob-key{gap:7px 10px}.ob-key span{font-size:.81rem}.ob-cell{flex-direction:column;align-items:stretch}}
+@media print{.ob-presets,#scale,#copy-setting,.privacy,.ob-slider{display:none}.ob-figure,.ob-track,.ob-key{print-color-adjust:exact}#experiment{grid-template-columns:1fr 1fr}.ob-paper{break-inside:avoid}}
+
+
+</style>
+<noscript><style>#experiment,.ob-under{display:none}</style></noscript>
+</head>
+<body>
+<header><div class="wrap"><a href="https://projectorigin.science/">Project Origin</a><span>Offline edition · 30 Dec 2026</span></div></header>
+<main id="onebit" class="wrap">
+<section class="ob-head" aria-labelledby="lab-title">
+  <div class="eyebrow"><span class="signal" aria-hidden="true"></span>Quantum communication <span class="ob-slash">/</span> One-bit lab</div>
+  <div class="ob-title-row"><h1 id="lab-title">Is one bit enough<span>?</span></h1>
+    <div class="ob-links"><a href="#preprints">Three preprints</a><a href="https://github.com/Freemlen/Project-Origin-Quantum">GitHub</a></div>
+  </div>
+  <p>Alice and Bob share randomness. Alice can send one bit. How much white noise lets them reproduce the correlations of quantum measurements?</p>
+</section>
+<noscript><p>Enable JavaScript to adjust the noise. At 12.5% one bit works for E₇, yet some other tables still need more. Read the bounds and preprints below.</p></noscript>
+<section id="experiment" aria-label="One-bit simulator" tabindex="-1">
+  <div class="ob-controls">
+    <div class="ob-topline">
+      <label for="noise">White noise</label>
+      <button id="scale" type="button" aria-pressed="false" title="Switch between a focused and a full noise scale">Show 0–100%</button>
+    </div>
+    <div class="ob-reading"><output id="percentage" for="noise">12.5%</output>
+      <span>Visibility <strong id="visibility">0.875</strong></span></div>
+    <div class="ob-slider" data-experiment>
+      <input id="noise" type="range" min="0" max="20" value="12.5" step="0.01" aria-label="White noise in percent" aria-describedby="range-help">
+      <div class="ob-ticks" aria-hidden="true"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span></div>
+    </div>
+    <div class="ob-presets" data-experiment role="group" aria-label="Noise presets">
+      <button data-p="e7" title="Set the exact E7 threshold of 1/126">E₇ limit</button>
+      <button data-p="12.5" aria-pressed="true">12.5%</button>
+      <button data-p="14">14%</button>
+      <button data-p="16.16">16.16%</button>
+      <button data-p="0">No noise</button>
+    </div>
+    <p id="range-help">Adding white noise replaces a fraction of the results with independent fair coin tosses.</p>
+    <div class="ob-results" aria-live="polite" aria-atomic="true">
+      <section id="fixed-answer" data-state="yes">
+        <div class="ob-query"><h2>E₇ table</h2><strong id="fixed-label">One bit works</strong></div>
+        <div class="ob-track fixed" aria-hidden="true"><div class="ob-red"></div><div class="ob-green"></div><i></i></div>
+        <p id="fixed-explain">At and above 1/126 noise (about 0.794%), one bit simulates all 3,969 entries.</p>
+      </section>
+      <section id="all-answer" data-state="no">
+        <div class="ob-query"><h2>Every table</h2><strong id="all-label">Some tables fail</strong></div>
+        <div class="ob-track all" aria-hidden="true"><div class="ob-red"></div><div class="ob-stripe"></div><div class="ob-green"></div><i></i></div>
+        <p id="all-explain">The preprint gives a finite counterexample at 12.5% noise.</p>
+      </section>
+    </div>
+    <div class="ob-key"><span><i class="ob-red"></i>Insufficient</span><span><i class="ob-stripe"></i>Unresolved</span><span><i class="ob-green"></i>Sufficient</span></div>
+  </div>
+  <div class="ob-figure">
+    <div class="ob-mathead"><h2>E₇ correlations</h2><span>63 × 63</span></div>
+    <div class="ob-interact" data-experiment>
+      <canvas id="e7-grid" width="1008" height="1008" tabindex="0" aria-label="E7 matrix. Select a cell with the arrow keys or use the row and column fields below." aria-describedby="matrix-hint cell-reading"></canvas>
+    </div>
+    <div class="ob-legend"><span>−1</span><i></i><span>0</span><i></i><span>+1</span></div>
+    <p id="matrix-hint">Pick a cell or use the arrow keys to inspect a pair.</p>
+    <div class="ob-cell">
+      <div class="ob-fields" data-experiment><label>Alice<input type="number" inputmode="numeric" id="alice" min="1" max="63" value="1"></label>
+      <label>Bob<input type="number" inputmode="numeric" id="bob" min="1" max="63" value="2"></label></div>
+      <div id="cell-reading" role="status" aria-live="polite" aria-atomic="true"><span>Correlation <b id="cell-r">+0.4375</b></span><span>Same sign <b id="cell-p">71.875%</b></span></div>
+    </div>
+  </div>
+</section>
+<div class="ob-under">
+  <details id="math-note">
+    <summary>How the thresholds work</summary>
+    <div class="ob-derivation">
+      <div><h3>One specific table</h3>
+        <p>The squares show the actual Gram matrix G of 63 projective E₇ roots multiplied by the visibility v = 1 − p. Each cell gives the correlation r for two settings. Their signs agree with probability (1 + r) / 2.</p>
+        <p>The score against 2G − 2I is 1008v. A one-bit strategy scores at most 1000. At v = 125/126 the V21 protocol reproduces the table, and more white noise preserves simulability. A score below 1000 alone would not prove this.</p>
+        <p class="ob-eqn">Current E₇ score <b id="e7-score">882</b> / limit 1000</p>
+        <a href="#paper-e7">Read the E₇ preprint</a>
+      </div>
+      <div><h3>Every finite table</h3>
+        <p>The universal question covers every finite table of quantum correlations with uniform binary marginals. Shared randomness is independent of the settings. The message from Alice to Bob costs at most one bit in every run.</p>
+        <p>In v4, a counterexample exists for p &lt; 1 − U. A protocol works for all tables for p ≥ 1 − L. The interval in between includes its left endpoint. The exact universal threshold is open.</p>
+        <div class="ob-eqn">U = 20729√2 / (10677π)<br>L = (4/π) asinh(1/√2) + 10⁻¹³</div>
+        <div class="ob-endpoints" data-experiment><button data-p="upper">Set 1 − U</button><button data-p="lower">Set 1 − L</button></div>
+        <a href="#paper-universal">Read the v4 preprint</a>
+      </div>
+    </div>
+  </details>
+  <button type="button" id="copy-setting">Copy experiment link</button>
+  <span role="status" id="link-result"></span>
+</div>
+<section id="preprints" aria-labelledby="preprint-heading">
+  <div class="ob-kicker eyebrow"><span class="signal" aria-hidden="true"></span>Project Origin · 30 December 2026</div>
+  <div class="ob-title-row"><h2 id="preprint-heading">Three preprints</h2><a href="https://github.com/Freemlen/Project-Origin-Quantum">All checks on GitHub</a></div>
+  <p class="ob-disclose">Anton Meshchaninov directed this work. ChatGPT and Codex contributed mathematical arguments, code, internal checks and writing. These preprints have not undergone external peer review.</p>
+  
+<article class="ob-paper" id="paper-universal">
+  <div class="ob-category">Universal bounds <span>Preprint · v4</span></div>
+  <div><h3><a href="https://doi.org/10.5281/zenodo.25777314">One-bit simulation of quantum correlations at 12.5% white noise</a></h3><p>One bit fails for some finite tables even at 12.5% white noise. The universal threshold lies between about 12.6035% and 16.1599% in this preprint.</p>
+  <div class="ob-cites"><a href="https://doi.org/10.5281/zenodo.25777314">DOI 10.5281/zenodo.25777314</a>
+  <a href="https://github.com/Freemlen/Project-Origin-Quantum/tree/main/visibility">Verification code</a></div></div>
+</article>
+<article class="ob-paper" id="paper-e7">
+  <div class="ob-category">An exact threshold <span>Preprint · v1</span></div>
+  <div><h3><a href="https://doi.org/10.5281/zenodo.25788030">The exact one-bit noise threshold for the E7 root correlations</a></h3><p>For the full 63 × 63 table, the cut-off is 1/126 white noise. The proof combines a computer-assisted upper bound with the V21 simulation by senahimenohoshi.</p>
+  <div class="ob-cites"><a href="https://doi.org/10.5281/zenodo.25788030">DOI 10.5281/zenodo.25788030</a>
+  <a href="https://github.com/Freemlen/Project-Origin-Quantum/tree/main/e7">Verification code</a></div></div>
+</article>
+<article class="ob-paper" id="paper-sign">
+  <div class="ob-category">Communication cost <span>Preprint · v1</span></div>
+  <div><h3><a href="https://doi.org/10.5281/zenodo.25775413">Sharp communication bounds at two prescribed inner products</a></h3><p>Two vectors have an inner product of known magnitude but unknown sign. For one bit, the optimal scaled error approaches 8/π as the dimension grows and the magnitude approaches one.</p>
+  <div class="ob-cites"><a href="https://doi.org/10.5281/zenodo.25775413">DOI 10.5281/zenodo.25775413</a>
+  <a href="https://github.com/Freemlen/Project-Origin-Quantum/tree/main/two-products">Verification code</a></div></div>
+</article>
+</section>
+</main>
+<script>
+'use strict';
+// Embedded from one-bit-model.mjs. The repository test checks these functions.
+// White noise is a fraction in [0,1]. These are the bounds in the cited
+// preprints. Equality tests use the unrounded constants, never UI strings.
+const LOWER_V = 4 * Math.asinh(1 / Math.sqrt(2)) / Math.PI + 1e-13;
+const UPPER_V = 20729 * Math.SQRT2 / (10677 * Math.PI);
+const E7_LIMIT = 1 / 126;
+const FAIL_BELOW = 1 - UPPER_V;
+const GUARANTEE_FROM = 1 - LOWER_V;
+function evaluateNoise(p) {
+  if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError('Noise must be in [0,1]');
+  return {
+    visibility: 1 - p,
+    e7: p < E7_LIMIT ? 'insufficient' : 'sufficient',
+    universal: p < FAIL_BELOW ? 'counterexample' : p >= GUARANTEE_FROM ? 'guaranteed' : 'unresolved',
+    e7Score: 1008 * (1 - p)
+  };
+}
+
+// The projective roots, in the same order as check_boundary.py.
+// The eight integer coordinates have squared norm 8 and sum to zero.
+function gramE7() {
+  const roots = [];
+  const row = fn => Array.from({length: 8}, (_, i) => fn(i));
+  for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++)
+    roots.push(row(i => i === a ? -2 : i === b ? 2 : 0));
+  for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++)
+    for (let c = b + 1; c < 7; c++)
+      roots.push(row(i => [a,b,c,7].includes(i) ? 1 : -1));
+  return roots.map(x => roots.map(y => x.reduce((s,v,i) => s + v*y[i], 0) / 8));
+}
+
+function pairStats(g, noise) {
+  const r = g * evaluateNoise(noise).visibility;
+  return {correlation: r, equalProbability: (1+r)/2};
+}
+
+// The portable edition shares links to the published lab.
+
+const $ = id => document.getElementById(id);
+const root = $('onebit'), slider = $('noise'), canvas = $('e7-grid');
+const ctx = canvas.getContext('2d');
+const G = gramE7();
+const fmt = (n,k=5) => String(+n.toFixed(k));
+const percent = n => fmt(n*100,6)+'%';
+const exact = {e7:E7_LIMIT, upper:FAIL_BELOW, lower:GUARANTEE_FROM};
+const params = new URLSearchParams(location.search);
+function readNoise(raw) {
+  if (Object.hasOwn(exact, raw)) return exact[raw];
+  if (!raw || !/^\d{1,3}(?:\.\d{1,2})?$/.test(raw) || +raw>100) return .125;
+  return Number(raw)/100;
+}
+function readIndex(name, fallback) {
+  const x = Number(params.get(name));
+  return Number.isInteger(x) && x>0 && x<=63 ? x : fallback;
+}
+let p = readNoise(params.get('noise')), full = p>.2 || params.get('scale')==='full';
+let a = readIndex('a',1), b = readIndex('b',2);
+let noticeTimer;
+function clearLink() {
+  $('link-result').replaceChildren();
+  clearTimeout(noticeTimer);
+}
+
+// One offscreen raster holds all 3969 cells. Repaint the cursor without
+// regenerating the table when a visitor selects a different pair.
+const plane = document.createElement('canvas');
+plane.width = plane.height = canvas.width;
+const c = plane.getContext('2d');
+const step = plane.width / 63;
+const palette = new Map([[-1,[115,228,230]],[-.5,[72,188,198]],[0,[49,70,77]],[.5,[255,112,57]],[1,[255,228,166]]]);
+function raster() {
+  const colors = new Map();
+  for (const [value,rgb] of palette) {
+    const base=palette.get(0);
+    colors.set(value, 'rgb('+rgb.map((v,k)=>Math.round(v+(base[k]-v)*p)).join(',')+')');
+  }
+  c.fillStyle='#102127';
+  c.fillRect(0,0,plane.width,plane.height);
+  G.forEach((row,i)=>row.forEach((x,j)=>{
+    c.fillStyle=colors.get(x);
+    c.fillRect(j*step+1,i*step+1,step-2,step-2);
+  }));
+}
+function paintPair() {
+  const x=(b-.5)*step, y=(a-.5)*step;
+  ctx.drawImage(plane,0,0);
+  ctx.strokeStyle='#fff9';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);
+  ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();
+  const bx=Math.min(canvas.width-26,Math.max(3,x-11)), by=Math.min(canvas.height-26,Math.max(3,y-11));
+  ctx.strokeStyle='#071517';ctx.lineWidth=11;ctx.strokeRect(bx,by,22,22);
+  ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(bx,by,22,22);
+  const stats=pairStats(G[a-1][b-1],p);
+  const r=(stats.correlation>0?'+':'')+fmt(stats.correlation,6);
+  $('cell-r').textContent=r;
+  $('cell-p').textContent=percent(stats.equalProbability);
+  canvas.setAttribute('aria-label','E7 matrix, row '+a+', column '+b+', correlation '+r+'. Use the arrow keys to select a cell.');
+  for(const [id,value] of [['alice',a],['bob',b]]) {
+    if (+$(id).value!==value) $(id).value=String(value);
+  }
+  clearLink();
+}
+
+function verdict(which, color, label, detail) {
+  $(which+'-answer').dataset.state=color;
+  $(which+'-label').textContent=label;
+  $(which+'-explain').textContent=detail;
+}
+function refresh() {
+  const r=evaluateNoise(p), max=full?1:.2;
+  const key=Object.keys(exact).find(k=>exact[k]===p);
+  const label=percent(p);
+  slider.max=String(100*max);
+  // Keep the thumb at the actual bound, even between two ordinary steps.
+  slider.step=key?'any':'0.01';
+  slider.value=String(100*p);
+  slider.setAttribute('aria-valuetext',label+' white noise'+(key==='e7'?', exactly 1 over 126':key?', at the published bound':''));
+  $('percentage').textContent=label;
+  $('percentage').classList.toggle('precise',label.length>6);
+  $('visibility').textContent=fmt(r.visibility,7);
+  $('scale').textContent=full?'Focus on 0–20%':'Show 0–100%';
+  $('scale').setAttribute('aria-pressed',String(full));
+  $('scale').title=full && p>.2?'Focus on the first 20% and set the noise to 20%':'Change the noise scale';
+  document.querySelectorAll('.ob-ticks span').forEach((el,i)=>el.textContent=(i*(full?25:5))+'%');
+  for(const [name,v] of [['at',p],['gate',E7_LIMIT],['fail',FAIL_BELOW],['enough',GUARANTEE_FROM]]) {
+    root.style.setProperty('--'+name, String(100*v/max)+'%');
+  }
+  root.querySelectorAll('[data-p]').forEach(el=>el.setAttribute('aria-pressed',String(readNoise(el.dataset.p)===p)));
+  $('e7-score').textContent=fmt(r.e7Score,6);
+  if (r.e7==='insufficient') verdict('fixed','no','One bit falls short',
+    'The noisy E₇ score is '+fmt(r.e7Score,6)+'. One bit can reach at most 1000.');
+  else if (p===E7_LIMIT) verdict('fixed','yes','One bit works',
+    'Exactly 1/126 white noise. The score is 1000 and a protocol reproduces all 3,969 entries at equality.');
+  else if (p===1) verdict('fixed','yes','No message needed',
+    'Every correlation is zero. Independent fair coin tosses work for every pair of settings.');
+  else verdict('fixed','yes','One bit works',
+    'The E₇ table can be simulated from 1/126 noise (about 0.794%) onward. Its score here is '+fmt(r.e7Score,6)+'.');
+  if (r.universal==='counterexample') verdict('all','no','Some tables fail',
+    p===.125?'At 12.5% noise a different finite table still beats every one-bit strategy.':
+    'Below about 12.6035% noise, at least one finite table cannot be simulated with a single bit.');
+  else if (r.universal==='unresolved') verdict('all','open','Unresolved',
+    p===FAIL_BELOW?'Exactly 1 − U. The counterexample requires strictly less noise. The v4 bounds leave this point open.':
+    'Between about 12.6035% and 16.1599% noise, the v4 bounds leave the universal question open.');
+  else verdict('all','yes',p===1?'No message needed':'One bit works',
+    p===1?'All tables reduce to independent random signs.':
+    p===GUARANTEE_FROM?'Exactly 1 − L. The v4 protocol applies at this endpoint.':
+    'From about 16.1599% noise onward, the v4 protocol covers every finite table in this model.');
+  raster();
+  paintPair();
+}
+slider.addEventListener('input',()=>{
+  p=Math.round(Number(slider.value)*100)/10000;
+  refresh();
+});
+slider.addEventListener('keydown',e=>{
+  if(slider.step!=='any')return;
+  const down=e.key==='ArrowLeft'||e.key==='ArrowDown';
+  if(!down && e.key!=='ArrowRight' && e.key!=='ArrowUp')return;
+  e.preventDefault();
+  p=(down?Math.floor(p*10000):Math.ceil(p*10000))/10000;
+  refresh();
+});
+$('scale').addEventListener('click',()=>{full=!full;if(!full)p=Math.min(.2,p);refresh()});
+root.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>{
+  p=readNoise(el.dataset.p);
+  refresh();
+  if (el.closest('#math-note')) {
+    $('experiment').scrollIntoView({block:'start'});
+    slider.focus({preventScroll:true});
+  }
+}));
+const clamp=n=>Math.min(63,Math.max(1,n));
+function select(e) {
+  const rect=canvas.getBoundingClientRect();
+  b=clamp(1+Math.floor((e.clientX-rect.left)*63/rect.width));
+  a=clamp(1+Math.floor((e.clientY-rect.top)*63/rect.height));
+  paintPair();
+}
+canvas.addEventListener('click',select);
+canvas.addEventListener('pointermove',e=>{if(e.buttons===1&&e.pointerType==='mouse')select(e)});
+canvas.addEventListener('keydown',e=>{
+  switch(e.key){
+    case 'ArrowLeft': b=clamp(b-1); break;
+    case 'ArrowRight': b=clamp(b+1); break;
+    case 'ArrowUp': a=clamp(a-1); break;
+    case 'ArrowDown': a=clamp(a+1); break;
+    case 'Home': a=b=1;break;
+    case 'End': a=b=63;break;
+    default:return;
+  }
+  e.preventDefault();paintPair();
+});
+for (const id of ['alice','bob']) {
+  const el=$(id);
+  el.addEventListener('input',()=>{
+    if(!el.value || !el.validity.valid)return;
+    if(id==='alice')a=+el.value;else b=+el.value;
+    paintPair();
+  });
+  el.addEventListener('change',()=>{el.value=String(id==='alice'?a:b)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});
+}
+$('copy-setting').addEventListener('click',async()=>{
+  clearLink();
+  const link=new URL('https://projectorigin.science/one-bit-lab');
+  link.searchParams.set('noise',Object.keys(exact).find(k=>exact[k]===p)??fmt(p*100,2));
+  link.searchParams.set('a',String(a));link.searchParams.set('b',String(b));
+  if(full)link.searchParams.set('scale','full');
+  const target=$('link-result');
+  try{
+    await navigator.clipboard.writeText(link.href);
+    target.textContent='Link copied';
+    noticeTimer=setTimeout(clearLink,3500);
+  }catch{
+    const tag=document.createElement('a');
+    tag.href=link.href;tag.textContent=link.href;
+    target.replaceChildren('Copy this link ',tag);
+  }
+});
+refresh();
+
+
+</script>
+</body>
+</html>

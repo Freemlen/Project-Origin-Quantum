@@ -41,3 +41,21 @@ test('all E7 entries, rank identity, witness score and white-noise marginals', (
   }
   assert.equal(score,1008);
 });
+
+test('portable lab embeds the tested model and has no external script or stylesheet dependencies',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {Script}=await import('node:vm');
+  const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+  const html=read('./one-bit-lab.html');
+  const model=read('./one-bit-model.mjs').replace(/^export /gm,'');
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,1);
+  const js=scripts[0][1];
+  assert.ok(js.includes(model));
+  assert.doesNotThrow(()=>new Script(js));
+  assert.doesNotMatch(html,/<script\s+src|<link[^>]*stylesheet|@import\b|\bfetch\(|sendBeacon\(|XMLHttpRequest|location\.origin/i);
+  assert.match(js,/https:\/\/projectorigin\.science\/one-bit-lab/);
+  const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+  for (const [,id] of js.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.has(id),id);
+  for (const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id),id);
+});
